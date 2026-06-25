@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Market Wolf - Learn Trading Like A Professional</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+    
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --border-glass: rgba(15, 23, 42, 0.08);
+            --accent-green: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.12);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .scrollable-content {
+            height: calc(100vh - 5rem);
+            overflow-y: auto;
+            padding-bottom: 6rem;
+        }
+
+        .glass-panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.02);
+        }
+
+        .glass-input {
+            background: rgba(15, 23, 42, 0.02);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-input:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 14px var(--accent-glow);
+            background: #ffffff;
+            outline: none;
+        }
+
+        .glow-btn-green {
+            background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.22);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glow-btn-green:active {
+            transform: scale(0.97);
+            opacity: 0.95;
+        }
+
+        .app-screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .app-screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+
+        .nav-item.active .material-symbols-rounded {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="w-full min-h-screen flex flex-col items-center justify-start antialiased selection:bg-emerald-500/20">
+
+    <div id="app-window" class="relative w-full max-w-md min-h-screen flex flex-col justify-between bg-[#f8fafc] shadow-2xl overflow-hidden">
+        
+        <div id="screen-splash" class="app-screen fixed inset-0 z-50 bg-[#ffffff] flex flex-col items-center justify-center active">
+            <div class="relative flex flex-col items-center">
+                <div class="w-24 h-24 rounded-3xl glass-panel border border-emerald-500/20 flex items-center justify-center shadow-xl bg-emerald-50">
+                    <span class="material-symbols-rounded text-6xl text-emerald-600 font-bold animate-pulse">trending_up</span>
+                </div>
+                <h1 class="text-3xl font-black tracking-wider mt-6 text-slate-900">MARKET <span class="text-emerald-600">WOLF</span></h1>
+                <p class="text-xs text-slate-500 tracking-widest mt-1 uppercase font-semibold">Learn Trading Like A Pro 📈</p>
+            </div>
+            <div class="absolute bottom-16 w-32 h-1 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-full bg-gradient-to-r from-emerald-500 to-sky-500 rounded-full animate-pulse"></div>
+            </div>
+        </div>
+
+        <div id="screen-login" class="app-screen flex-col justify-center px-6 py-12 min-h-screen">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900">Welcome Back</h2>
+                <p class="text-slate-500 text-sm mt-1">Log in to sharpen your market edge.</p>
+            </div>
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Email Address</label>
+                    <input type="email" id="login-email" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="name@domain.com" value="ayanlikhar@gmail.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Password</label>
+                    <input type="password" id="login-password" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="••••••••">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="btn-forgot-password" class="text-xs text-emerald-600 font-bold hover:underline">Forgot Password?</button>
+                </div>
+                <button type="submit" class="w-full py-4 rounded-xl glow-btn-green text-sm font-bold tracking-wide">ACCESS TERMINAL</button>
+            </form>
+            <div class="mt-8 text-center">
+                <p class="text-sm text-slate-600">New to the pack? <button id="to-signup" class="text-emerald-600 font-bold hover:underline ml-1">Create Account</button></p>
+            </div>
+        </div>
+
+        <div id="screen-signup" class="app-screen flex-col justify-center px-6 py-12 min-h-screen">
+            <div class="mb-6">
+                <h2 class="text-3xl font-extrabold text-slate-900">Join the Pack</h2>
+                <p class="text-slate-500 text-sm mt-1">Unlock Institutional Level Education.</p>
+            </div>
+            <form id="signup-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Full Name</label>
+                    <input type="text" id="signup-name" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="John Doe" value="Aayan Likhar">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Mobile Number</label>
+                    <input type="tel" id="signup-mobile" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="+91 98765 43210">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Email Address</label>
+                    <input type="email" id="signup-email" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="john@example.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Password</label>
+                    <input type="password" id="signup-password" required class="w-full px-4 py-3.5 rounded-xl glass-input text-sm" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full py-4 rounded-xl glow-btn-green text-sm font-bold tracking-wide">REGISTER NOW</button>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-sm text-slate-500">Already a member? <button id="to-login" class="text-emerald-600 font-bold hover:underline ml-1">Log In</button></p>
+            </div>
+        </div>
+
+        <div id="screen-dashboard" class="app-screen flex-col px-4 pt-6 space-y-5 scrollable-content">
+            <div class="flex items-center justify-between flex-shrink-0">
+                <div>
+                    <h3 class="text-xs font-bold text-emerald-600 uppercase tracking-widest">PRO TERMINAL</h3>
+                    <h2 id="dash-user-name" class="text-2xl font-black text-slate-900">Aayan Likhar</h2>
+                </div>
+                <button id="dash-notification-btn" class="w-10 h-10 rounded-xl glass-panel flex items-center justify-center relative bg-white">
+                    <span class="material-symbols-rounded text-slate-700">notifications</span>
+                    <span id="notification-badge" class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full hidden"></span>
+                </button>
+            </div>
+
+            <div id="dash-membership-card" class="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-[#1e293b] to-[#0f172a] text-white shadow-xl relative overflow-hidden flex-shrink-0">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span id="badge-membership-status" class="text-[10px] font-extrabold tracking-widest uppercase bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-md">FREE ACCESS</span>
+                        <h4 class="text-xl font-bold mt-3">Mastering Trading</h4>
+                    </div>
+                    <span class="material-symbols-rounded text-3xl text-amber-400">workspace_premium</span>
+                </div>
+                <div id="dash-validity-countdown" class="text-[10px] text-slate-300 mt-2 font-semibold hidden">Plan Validity: 6 Months Active</div>
+                <div class="mt-4 pt-4 border-t border-slate-700 flex justify-between items-center">
+                    <span class="text-xs text-slate-300">Upgrade to unlock advanced institutional strategies</span>
+                    <button id="dash-upgrade-btn" class="text-xs font-bold bg-emerald-50 text-slate-900 px-3 py-1.5 rounded-lg shadow-md">UPGRADE</button>
+                </div>
+            </div>
+
+            <div class="flex-shrink-0">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Quick Actions</h4>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="switchTab('courses')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-emerald-600">menu_book</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Courses</span>
+                    </button>
+                    <button onclick="switchTab('live')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-red-500">live_tv</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Live Class</span>
+                    </button>
+                    <button onclick="navigateTo('notes')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-blue-600">description</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Notes</span>
+                    </button>
+                    <button onclick="navigateTo('certificates')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-amber-500">workspace_premium</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Certificates</span>
+                    </button>
+                    <button onclick="switchTab('support')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-purple-600">forum</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Support</span>
+                    </button>
+                    <button onclick="navigateTo('membership')" class="p-3 rounded-xl glass-panel flex flex-col items-center justify-center space-y-1.5 bg-white">
+                        <span class="material-symbols-rounded text-pink-500">loyalty</span>
+                        <span class="text-[11px] font-semibold text-slate-700">Membership</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl glass-panel bg-white flex-shrink-0">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Learning Progress</span>
+                    <span id="dash-progress-percent" class="text-xs font-extrabold text-emerald-600">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="dash-progress-bar" class="w-0 h-full bg-gradient-to-r from-emerald-500 to-sky-500 transition-all duration-500"></div>
+                </div>
+            </div>
+
+            <div class="space-y-3 flex-shrink-0">
+                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Latest Market Announcements</h4>
+                <div id="announcements-container" class="space-y-2">
+                    <div class="p-3 rounded-xl bg-slate-50 border text-xs text-slate-600 italic">No announcements available.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-courses" class="app-screen flex-col px-4 pt-6 space-y-5 scrollable-content">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900">Academy Catalogue</h2>
+                <p class="text-xs text-slate-500">Sabhi purane dummy courses clear kar diye gaye hain. Yeh list khali hai jab tak aap Admin Panel se add nahi karte.</p>
+            </div>
+
+            <div class="relative">
+                <input type="text" id="course-search-input" class="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-xs" placeholder="Search your custom courses...">
+                <span class="material-symbols-rounded absolute left-3.5 top-3.5 text-slate-400 text-sm">search</span>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3">Free Foundation Courses</h3>
+                    <div id="free-courses-list" class="grid grid-cols-1 gap-3">
+                        <div class="text-xs text-slate-400 italic p-4 text-center bg-white border border-dashed rounded-xl">No courses active. Please add them from your admin panel.</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-3">Premium Institutional Tracks</h3>
+                    <div id="premium-courses-list" class="grid grid-cols-1 gap-3">
+                        <div class="text-xs text-slate-400 italic p-4 text-center bg-white border border-dashed rounded-xl">No premium tracks active. Add from admin.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-course-details" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">Track Syllabus</span>
+            </div>
+            <div id="course-detail-hero" class="p-5 rounded-2xl glass-panel bg-white border border-slate-100"></div>
+            <div>
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Curriculum Lectures</h3>
+                <div id="course-lessons-list" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <div id="screen-video-player" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span id="video-header-title" class="text-xs font-bold text-slate-500 truncate max-w-xs">Playing Lecture</span>
+            </div>
+            
+            <div class="w-full aspect-video rounded-xl bg-black overflow-hidden relative shadow-lg">
+                <div id="yt-player-placeholder" class="w-full h-full"></div>
+            </div>
+            
+            <div class="p-4 rounded-xl glass-panel bg-white space-y-3">
+                <h2 id="video-lesson-title" class="text-lg font-bold text-slate-900">Lecture Headline</h2>
+                <p id="video-lesson-desc" class="text-xs text-slate-500">Contextual training notes on market behavior mechanics.</p>
+                
+                <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold border border-emerald-200 flex items-center">
+                    <span class="material-symbols-rounded text-sm mr-1.5 animate-pulse">info</span>
+                    <span>AUTOMATION ACTIVE: Video ko 80% pura dekhne par aapki progress report me automatic 10% add ho jayega!</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-live" class="app-screen flex-col px-4 pt-6 space-y-5 scrollable-content">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900">Live Trading Rooms</h2>
+                <p class="text-xs text-slate-500">Direct streaming interface with analytical desks</p>
+            </div>
+            
+            <div id="live-screen-locked-state" class="p-6 text-center rounded-2xl border bg-white space-y-4 hidden shadow-sm">
+                <div class="w-14 h-14 bg-amber-50 rounded-full flex items-center justify-center m-auto text-amber-500 border border-amber-200">
+                    <span class="material-symbols-rounded text-3xl">lock</span>
+                </div>
+                <div>
+                    <h4 class="text-sm font-black text-slate-900">Live Operation Stream Blocked</h4>
+                    <p class="text-xs text-slate-500 mt-1">Live trading desk updates access pane ke liye koi bhi active membership subscription buy karna compulsory hai.</p>
+                </div>
+                <button onclick="navigateTo('membership')" class="w-full py-2.5 bg-slate-900 text-white font-bold text-xs rounded-xl shadow active:scale-95 transition-transform">VIEW PRICING PLANS</button>
+            </div>
+
+            <div id="live-classes-container" class="space-y-3">
+                </div>
+        </div>
+
+        <div id="screen-notes" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">Research Files Hub</span>
+            </div>
+            <div id="notes-list-container" class="space-y-2.5">
+                </div>
+        </div>
+
+        <div id="screen-membership" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">Licensing Tiers Matrix</span>
+            </div>
+            <div class="text-center py-2">
+                <h2 class="text-xl font-extrabold text-slate-900">Elevate Your Trading Mastery</h2>
+                <p class="text-xs text-slate-500 mt-1">Acquire precision institutional architecture tools</p>
+                <span class="inline-block mt-2 text-[10px] bg-amber-100 text-amber-800 font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">⚠️ All Paid Tiers Valid For 6 Months</span>
+            </div>
+            <div class="space-y-4" id="plans-matrix-tier"></div>
+        </div>
+
+        <div id="screen-certificates" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">Qualifications Showcase</span>
+            </div>
+            <div>
+                <h2 class="text-xl font-black text-slate-900">Verified Certificates</h2>
+                <p class="text-xs text-slate-500">Aayan Likhar ke verified professional high-definition structural credentials.</p>
+            </div>
+            
+            <div id="certificates-container" class="space-y-4">
+                <div class="bg-white border p-3 rounded-2xl shadow-sm space-y-2">
+                    <div class="w-full aspect-[16/9] rounded-xl overflow-hidden border bg-slate-900 relative flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1589330694653-ded6df53f6ee?w=600" class="w-full h-full object-cover absolute inset-0 opacity-80" alt="Cert 1">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent p-4 flex flex-col justify-end">
+                            <h4 class="text-[9px] font-black tracking-widest text-emerald-400 uppercase">MARKET WOLF TRADING ACADEMY</h4>
+                            <p class="text-sm font-black text-white leading-tight">Certificate of Execution Competency</p>
+                            <p class="text-[10px] text-slate-300 mt-1">This validates credentials matching expert metrics for:</p>
+                            <p class="text-xs font-black text-white underline mt-0.5">Aayan Likhar</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-xs px-1 font-bold text-slate-800">
+                        <span>1. Core Structure Flow Certificate</span>
+                        <span class="text-[9px] font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase">Verified</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border p-3 rounded-2xl shadow-sm space-y-2">
+                    <div class="w-full aspect-[16/9] rounded-xl overflow-hidden border bg-slate-900 relative flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=600" class="w-full h-full object-cover absolute inset-0 opacity-80" alt="Cert 2">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent p-4 flex flex-col justify-end">
+                            <h4 class="text-[9px] font-black tracking-widest text-amber-400 uppercase">ADVANCED PRICE ACTION METHODOLOGY</h4>
+                            <p class="text-sm font-black text-white leading-tight">Master Spec Scalper Certification</p>
+                            <p class="text-[10px] text-slate-300 mt-1">This validates credentials matching expert metrics for:</p>
+                            <p class="text-xs font-black text-white underline mt-0.5">Aayan Likhar</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-xs px-1 font-bold text-slate-800">
+                        <span>2. High-Velocity Candlestick Breakouts</span>
+                        <span class="text-[9px] font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase">Verified</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-support" class="app-screen flex-col h-[calc(100vh-5rem)] relative">
+            <div class="px-4 py-3 border-b glass-panel flex items-center justify-between bg-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center">
+                        <span class="material-symbols-rounded text-emerald-600 text-lg">support_agent</span>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900">Personal Support Desk Pipeline</h4>
+                        <span class="text-[10px] text-emerald-600 flex items-center">Online Dedicated Analyst Vector</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3 flex flex-col justify-start pb-24"></div>
+            
+            <div id="chat-attachment-preview" class="px-4 py-2 bg-slate-100 hidden flex items-center justify-between flex-shrink-0 absolute bottom-[4rem] left-0 right-0 z-30 border-t">
+                <div class="flex items-center space-x-2 truncate">
+                    <span class="material-symbols-rounded text-sm text-emerald-600">image</span>
+                    <span class="text-xs text-slate-600 truncate max-w-[200px]" id="attachment-name">Image selected</span>
+                </div>
+                <button id="btn-clear-attachment" class="text-red-500 text-xs font-bold">Remove</button>
+            </div>
+            
+            <div class="p-3 bg-white border-t flex items-center space-x-2 flex-shrink-0 absolute bottom-0 left-0 right-0 z-30 h-16">
+                <label class="w-10 h-10 rounded-xl glass-panel flex items-center justify-center cursor-pointer bg-slate-50 active:bg-slate-200">
+                    <input type="file" id="chat-file-input" accept="image/*" class="hidden">
+                    <span class="material-symbols-rounded text-slate-500 text-xl">photo_camera</span>
+                </label>
+                <input type="text" id="chat-text-input" class="flex-1 h-10 px-3 rounded-xl glass-input text-xs" placeholder="Type message or choose screenshot...">
+                <button id="btn-chat-send" class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center active:bg-emerald-600">
+                    <span class="material-symbols-rounded text-sm">send</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-notifications" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">System Dispatches Feed</span>
+            </div>
+            <div id="notifications-list-container" class="space-y-2"></div>
+        </div>
+
+        <div id="screen-profile" class="app-screen flex-col px-4 pt-6 space-y-5 scrollable-content">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900">Profile Central</h2>
+                <p class="text-xs text-slate-500">Identity settings & workspace metrics</p>
+            </div>
+            
+            <div class="p-5 rounded-2xl glass-panel bg-white flex flex-col items-center text-center space-y-4">
+                <div class="relative">
+                    <div class="w-20 h-20 rounded-full bg-slate-100 border-2 border-emerald-500 overflow-hidden">
+                        <img id="profile-img-avatar" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150" class="w-full h-full object-cover">
+                    </div>
+                    <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center cursor-pointer shadow-md">
+                        <input type="file" id="profile-upload-avatar" accept="image/*" class="hidden">
+                        <span class="material-symbols-rounded text-xs">photo_camera</span>
+                    </label>
+                </div>
+                
+                <div class="w-full text-left space-y-3">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Your Full Name</label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="profile-input-name" class="flex-1 px-3 py-2 text-xs rounded-xl glass-input" placeholder="Update Name">
+                            <button id="btn-save-profile-name" class="px-3 bg-emerald-500 text-white text-xs font-bold rounded-xl active:bg-emerald-600">Save</button>
+                        </div>
+                    </div>
+                    <div class="w-full pt-3 border-t grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Mobile Number</span>
+                            <span id="profile-field-phone" class="text-slate-700 font-semibold">---</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Email Account</span>
+                            <span id="profile-field-email" class="text-slate-700 font-semibold truncate block">---</span>
+                        </div>
+                    </div>
+                    <div class="text-center pt-1">
+                        <p id="profile-field-tier" class="text-[10px] font-extrabold text-emerald-600 uppercase bg-emerald-50 px-2.5 py-0.5 rounded-full inline-block">Free Plan</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-xl glass-panel bg-white divide-y overflow-hidden">
+                <button onclick="navigateTo('settings')" class="w-full p-4 flex items-center justify-between text-left text-xs font-semibold text-slate-700 active:bg-slate-50">
+                    <div class="flex items-center space-x-3">
+                        <span class="material-symbols-rounded text-slate-400 text-sm">settings</span>
+                        <span>Platform Workspace Preferences</span>
+                    </div>
+                    <span class="material-symbols-rounded text-slate-400 text-xs">arrow_forward_ios</span>
+                </button>
+                <button id="btn-logout-trigger" class="w-full p-4 flex items-center justify-between text-left text-xs font-semibold text-red-500 active:bg-slate-50">
+                    <div class="flex items-center space-x-3">
+                        <span class="material-symbols-rounded text-sm">logout</span>
+                        <span>Sign Out of Platform Session</span>
+                    </div>
+                    <span class="material-symbols-rounded text-slate-400 text-xs">arrow_forward_ios</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-settings" class="app-screen flex-col px-4 pt-4 space-y-4 scrollable-content">
+            <div class="flex items-center space-x-2">
+                <button onclick="backToPrevious()" class="w-8 h-8 rounded-lg glass-panel flex items-center justify-center bg-white"><span class="material-symbols-rounded text-sm">arrow_back</span></button>
+                <span class="text-xs font-bold text-slate-500 uppercase">Workspace Settings</span>
+            </div>
+            <div class="rounded-xl glass-panel bg-white divide-y overflow-hidden">
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900">Realtime Operation Pushes</h4>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="settings-toggle-notifications" checked class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-200 peer-checked:bg-emerald-500 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <nav id="app-nav-bar" class="absolute bottom-0 left-0 right-0 h-16 glass-panel bg-white/95 border-t px-4 flex items-center justify-between z-40 hidden">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <span class="material-symbols-rounded text-xl">home</span>
+                <span class="text-[10px] font-bold mt-0.5">Home</span>
+            </button>
+            <button onclick="switchTab('courses')" id="nav-courses" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <span class="material-symbols-rounded text-xl">menu_book</span>
+                <span class="text-[10px] font-bold mt-0.5">Courses</span>
+            </button>
+            <button onclick="switchTab('live')" id="nav-live" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <span class="material-symbols-rounded text-xl">live_tv</span>
+                <span class="text-[10px] font-bold mt-0.5">Live</span>
+            </button>
+            <button onclick="switchTab('support')" id="nav-support" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <span class="material-symbols-rounded text-xl">forum</span>
+                <span class="text-[10px] font-bold mt-0.5">Support</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <span class="material-symbols-rounded text-xl">person</span>
+                <span class="text-[10px] font-bold mt-0.5">Profile</span>
+            </button>
+        </nav>
+        
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBt3iYcR4SijEJqtrBlH8mNr292vakgJFQ",
+            authDomain: "figo-movies.firebaseapp.com",
+            databaseURL: "https://figo-movies-default-rtdb.firebaseio.com",
+            projectId: "figo-movies",
+            storageBucket: "figo-movies.firebasestorage.app",
+            messagingSenderId: "425238806262",
+            appId: "1:425238806262:web:7d23814e4b550695bb76d7"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        const RAZORPAY_LIVE_KEY_ID = "rzp_live_T5OZeAeTkrB7YG";
+
+        let currentUserData = null;
+        let currentScreenHistory = ['dashboard'];
+        let globalCoursesMap = {};
+        let activeChatAttachmentFile = null;
+        
+        let ytPlayerTrackerInstance = null;
+        let activeTrackingCourseId = "";
+        let activeTrackingLessonId = "";
+        let progressIncrementTriggered = false;
+
+        // Strict DD-MM-YYYY 12-Hour Formatter Engine
+        function formatTo12HourDateTime(timestamp) {
+            if(!timestamp) return "";
+            const date = new Date(timestamp);
+            const dd = String(date.getDate()).padStart(2, '0');
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const yyyy = date.getFullYear();
+            
+            let hours = date.getHours();
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            const strTime = String(hours).padStart(2, '0') + ':' + minutes + ' ' + ampm;
+            
+            return `${dd}-${mm}-${yyyy} ${strTime}`;
+        }
+
+        // YouTube Player Dynamic State Monitoring Loop for Automated 80% Milestones
+        function onYouTubeIframeAPIReady() {
+            // Globally loaded natively
+        }
+
+        function createYouTubeTrackerPlayer(videoId) {
+            progressIncrementTriggered = false;
+            if (ytPlayerTrackerInstance) {
+                try { ytPlayerTrackerInstance.destroy(); } catch(e){}
+            }
+
+            ytPlayerTrackerInstance = new YT.Player('yt-player-placeholder', {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: { 'autoplay': 1, 'controls': 1, 'rel': 0, 'modestbranding': 1 },
+                events: { 'onStateChange': monitorPlayerDurationProgressLoop }
+            });
+        }
+
+        function monitorPlayerDurationProgressLoop(event) {
+            // Trigger tracking when video state is actively playing (State ID: 1)
+            if (event.data == YT.PlayerState.PLAYING) {
+                const intervalCheck = setInterval(() => {
+                    if (!ytPlayerTrackerInstance || progressIncrementTriggered) {
+                        clearInterval(intervalCheck);
+                        return;
+                    }
+                    
+                    try {
+                        const currentTime = ytPlayerTrackerInstance.getCurrentTime();
+                        const totalDuration = ytPlayerTrackerInstance.getDuration();
+                        
+                        if (totalDuration > 0) {
+                            const currentPercentage = (currentTime / totalDuration) * 100;
+                            if (currentPercentage >= 80) {
+                                progressIncrementTriggered = true;
+                                clearInterval(intervalCheck);
+                                triggerAutomatedProgressIncrement();
+                            }
+                        }
+                    } catch(e) { clearInterval(intervalCheck); }
+                }, 2000);
+            }
+        }
+
+        function triggerAutomatedProgressIncrement() {
+            if(!auth.currentUser || !activeTrackingCourseId || !activeTrackingLessonId) return;
+            
+            const uniqueLessonKey = `${activeTrackingCourseId}_${activeTrackingLessonId}`;
+            const userCompletionCheckRef = db.ref(`user_progress/${auth.currentUser.uid}/completed_lessons/${uniqueLessonKey}`);
+            
+            userCompletionCheckRef.get().then(snap => {
+                if(snap.exists() && snap.val() === true) {
+                    console.log("Lecture already computed previously.");
+                    return;
+                }
+                
+                // Track item completion and update state counters cleanly
+                userCompletionCheckRef.set(true).then(() => {
+                    const progressRef = db.ref(`user_progress/${auth.currentUser.uid}/overall`);
+                    progressRef.get().then(snapshot => {
+                        let calculatedValue = (snapshot.val() || 0) + 10;
+                        if(calculatedValue > 100) calculatedValue = 100;
+                        progressRef.set(calculatedValue).then(() => {
+                            alert("🎉 AUTOMATIC REWARD: Aapne 80% video dekh li hai! Aapki progress report me automatic +10% add ho gaya hai.");
+                        });
+                    });
+                });
+            });
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`screen-${screenId}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const specificTabIcon = document.getElementById(`nav-${screenId}`);
+            if (specificTabIcon) specificTabIcon.classList.add('active');
+
+            const bottomNav = document.getElementById('app-nav-bar');
+            if (['splash', 'login', 'signup'].includes(screenId)) bottomNav.classList.add('hidden');
+            else bottomNav.classList.remove('hidden');
+        }
+
+        function navigateTo(screenId) {
+            if (currentScreenHistory[currentScreenHistory.length - 1] !== screenId) {
+                currentScreenHistory.push(screenId);
+            }
+            window.history.pushState({ screenId: screenId }, "");
+            showScreen(screenId);
+        }
+
+        function switchTab(tabId) {
+            currentScreenHistory = [tabId];
+            window.history.pushState({ screenId: tabId }, "");
+            showScreen(tabId);
+        }
+
+        function backToPrevious() {
+            if(ytPlayerTrackerInstance) { try { ytPlayerTrackerInstance.stopVideo(); } catch(e){} }
+            switchTab('dashboard');
+        }
+
+        window.addEventListener('popstate', (event) => {
+            const currentActiveScreen = currentScreenHistory[currentScreenHistory.length - 1];
+            if (currentActiveScreen && currentActiveScreen !== 'dashboard' && currentActiveScreen !== 'login' && currentActiveScreen !== 'signup') {
+                switchTab('dashboard');
+            } else if (currentActiveScreen === 'dashboard') {
+                if (confirm("Do you want to exit Market Wolf App?")) window.close();
+                else window.history.pushState({ screenId: 'dashboard' }, "");
+            }
+        });
+
+        function initRealtimeDataPipelines(uid) {
+            db.ref(`users/${uid}`).on('value', snapshot => {
+                const data = snapshot.val();
+                if (!data) return;
+                currentUserData = data;
+                
+                document.getElementById('dash-user-name').innerText = data.name || "Aayan Likhar";
+                document.getElementById('profile-field-name').innerText = data.name || "Aayan Likhar";
+                document.getElementById('profile-input-name').value = data.name || "Aayan Likhar";
+                document.getElementById('profile-field-phone').innerText = data.mobile || "---";
+                document.getElementById('profile-field-email').innerText = data.email || "---";
+                if(data.avatar) document.getElementById('profile-img-avatar').src = data.avatar;
+                
+                const tierElement = document.getElementById('badge-membership-status');
+                const profileTierElement = document.getElementById('profile-field-tier');
+                const countdownElement = document.getElementById('dash-validity-countdown');
+                const liveLockState = document.getElementById('live-screen-locked-state');
+                const liveClassesBox = document.getElementById('live-classes-container');
+                
+                if (data.membership && data.membership !== 'free') {
+                    const label = data.membership.toUpperCase() + " ACCESS";
+                    tierElement.innerText = label;
+                    profileTierElement.innerText = label;
+                    countdownElement.classList.remove('hidden');
+                    document.getElementById('dash-upgrade-btn').classList.add('hidden');
+                    
+                    liveLockState.classList.add('hidden');
+                    liveClassesBox.classList.remove('hidden');
+                } else {
+                    tierElement.innerText = "FREE ACCESS";
+                    profileTierElement.innerText = "FREE PLAN";
+                    countdownElement.classList.add('hidden');
+                    document.getElementById('dash-upgrade-btn').classList.remove('hidden');
+                    
+                    liveLockState.classList.remove('hidden');
+                    liveClassesBox.classList.add('hidden');
+                }
+            });
+
+            db.ref(`user_progress/${uid}/overall`).on('value', snapshot => {
+                const currentPercent = snapshot.val() || 0;
+                document.getElementById('dash-progress-percent').innerText = `${currentPercent}%`;
+                document.getElementById('dash-progress-bar').style.width = `${currentPercent}%`;
+            });
+
+            // FIXED: Pure Data Driven Catalogs, No Fallbacks Left Active
+            db.ref('courses').on('value', snapshot => {
+                const data = snapshot.val() || {};
+                globalCoursesMap = data;
+                renderAcademyCatalogue(data);
+            });
+
+            db.ref('live_classes').on('value', snapshot => {
+                renderLiveClasses(snapshot.val() || {});
+            });
+
+            db.ref('notes').on('value', snapshot => {
+                renderNotesCenter(snapshot.val() || {});
+            });
+
+            setupPersonalChatStreamChannel(uid);
+        }
+
+        function renderAcademyCatalogue(courses) {
+            const freeContainer = document.getElementById('free-courses-list');
+            const premiumContainer = document.getElementById('premium-courses-list');
+            freeContainer.innerHTML = '';
+            premiumContainer.innerHTML = '';
+            
+            const keys = Object.keys(courses);
+            if(keys.length === 0) {
+                freeContainer.innerHTML = '<div class="text-xs text-slate-400 italic p-3 text-center bg-white border border-dashed rounded-xl">No active courses. Please upload tracks from your admin dashboard terminal.</div>';
+                premiumContainer.innerHTML = '<div class="text-xs text-slate-400 italic p-3 text-center bg-white border border-dashed rounded-xl">No premium tracks active. Add via Admin panel.</div>';
+                return;
+            }
+
+            keys.forEach(key => {
+                const c = courses[key];
+                const cardHtml = `
+                    <div onclick="inspectCourseSpecs('${c.id}')" class="p-3.5 rounded-xl glass-panel bg-white flex space-x-4 items-center border active:scale-[0.99] transition-transform cursor-pointer">
+                        <img src="${c.thumb}" class="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-slate-100 aspect-square">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-bold text-slate-900 truncate">${c.title}</h4>
+                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${c.desc || ''}</p>
+                        </div>
+                        <span class="material-symbols-rounded text-sm ${c.category === 'premium' ? 'text-amber-500' : 'text-emerald-500'}">
+                            ${c.category === 'premium' ? 'lock' : 'arrow_forward_ios'}
+                        </span>
+                    </div>
+                `;
+                if (c.category === 'premium') premiumContainer.innerHTML += cardHtml;
+                else freeContainer.innerHTML += cardHtml;
+            });
+        }
+
+        function inspectCourseSpecs(courseId) {
+            const course = globalCoursesMap[courseId];
+            if (!course) return;
+
+            if (course.category === 'premium' && (!currentUserData || currentUserData.membership === 'free')) {
+                alert("ACCESS LOCKED: Premium subscription tier activation required to access this institutional module.");
+                navigateTo('membership');
+                return;
+            }
+
+            document.getElementById('course-detail-hero').innerHTML = `
+                <span class="text-[9px] font-extrabold bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded uppercase">${course.category} Track</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-2">${course.title}</h2>
+                <p class="text-xs text-slate-600 mt-1">${course.desc || 'Comprehensive syllabus modules.'}</p>
+            `;
+
+            const lessonsBox = document.getElementById('course-lessons-list');
+            lessonsBox.innerHTML = '';
+            
+            if(course.videos) {
+                Object.keys(course.videos).forEach(lk => {
+                    const lesson = course.videos[lk];
+                    lessonsBox.innerHTML += `
+                        <div onclick="launchVideoSession('${courseId}', '${lesson.id}', '${lesson.yt}', '${escape(lesson.title)}', '${escape(lesson.desc)}')" class="p-3 rounded-xl bg-white border flex items-center justify-between cursor-pointer active:bg-slate-50">
+                            <div class="flex items-center space-x-3">
+                                <span class="material-symbols-rounded text-emerald-500">play_circle</span>
+                                <h5 class="text-xs font-bold text-slate-800">${lesson.title}</h5>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                lessonsBox.innerHTML = '<div class="text-xs text-slate-400 italic p-2">Lectures coming soon.</div>';
+            }
+            navigateTo('course-details');
+        }
+
+        function launchVideoSession(courseId, lessonId, ytId, escapedTitle, escapedDesc) {
+            document.getElementById('video-header-title').innerText = unescape(escapedTitle);
+            document.getElementById('video-lesson-title').innerText = unescape(escapedTitle);
+            document.getElementById('video-lesson-desc').innerText = unescape(escapedDesc);
+            
+            activeTrackingCourseId = courseId;
+            activeTrackingLessonId = lessonId;
+            
+            navigateTo('video-player');
+            
+            // Fixed delay execution for complete initialization binding anchors
+            setTimeout(() => {
+                createYouTubeTrackerPlayer(ytId);
+            }, 500);
+        }
+
+        // FIXED: Clear empty status informational notices alerts layout mapping rules
+        function renderLiveClasses(classes) {
+            const container = document.getElementById('live-classes-container');
+            container.innerHTML = '';
+            
+            const items = Object.keys(classes);
+            if(items.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center text-xs text-slate-400 bg-white border border-dashed rounded-xl italic font-bold py-10 space-y-2 w-full">
+                        <span class="material-symbols-rounded text-3xl block text-slate-300">event_busy</span>
+                        <p>No Live Classes Available Right Now</p>
+                    </div>`;
+                return;
+            }
+
+            items.forEach(k => {
+                const c = classes[k];
+                container.innerHTML += `
+                    <div class="p-4 rounded-xl glass-panel bg-white border space-y-3 shadow-sm animate-fadeIn">
+                        <div class="flex justify-between items-center">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-black bg-red-100 text-red-600 uppercase flex items-center">
+                                <span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block mr-1 animate-ping"></span> ${c.badge || 'LIVE'}
+                            </span>
+                            <span class="text-[10px] text-slate-500 font-bold">${c.time || 'Scheduled'}</span>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-black text-slate-900 leading-tight">${c.title}</h4>
+                            <p class="text-xs text-slate-500 mt-1">Lead Analyst Mentor: ${c.host || 'Senior Trader'}</p>
+                        </div>
+                        <a href="${c.link || 'https://zoom.us'}" target="_blank" class="w-full py-2.5 bg-emerald-500 text-white font-black text-xs rounded-xl flex justify-center items-center space-x-1 shadow shadow-emerald-400 active:scale-95 transition-transform">LAUNCH STREAM DESK</a>
+                    </div>
+                `;
+            });
+        }
+
+        // FIXED: Clear empty status informational notices alerts layout mapping rules
+        function renderNotesCenter(notes) {
+            const container = document.getElementById('notes-list-container');
+            container.innerHTML = '';
+            
+            const items = Object.keys(notes);
+            if(items.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center text-xs text-slate-400 bg-white border border-dashed rounded-xl italic font-bold py-10 space-y-2 w-full">
+                        <span class="material-symbols-rounded text-3xl block text-slate-300">folder_off</span>
+                        <p>No Study Notes Available Right Now</p>
+                    </div>`;
+                return;
+            }
+
+            items.forEach(k => {
+                const n = notes[k];
+                container.innerHTML += `
+                    <div class="p-3.5 rounded-xl glass-panel bg-white flex items-center justify-between border shadow-sm">
+                        <div class="min-w-0 flex-1 pr-2">
+                            <h4 class="text-xs font-black text-slate-800 truncate">${n.title}</h4>
+                            <span class="text-[9px] text-emerald-600 font-extrabold uppercase bg-emerald-50 px-1.5 py-0.5 rounded border mt-1 inline-block">${n.ext || 'PDF Document'}</span>
+                        </div>
+                        <button onclick="window.open('${n.link}', '_blank')" class="w-9 h-9 rounded-lg bg-slate-50 text-emerald-600 flex items-center justify-center border border-slate-200 active:bg-slate-100 flex-shrink-0">
+                            <span class="material-symbols-rounded text-sm">download</span>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderNotificationsList(data) {
+            const container = document.getElementById('notifications-list-container');
+            if(!data) { container.innerHTML = '<div class="text-xs text-slate-400 italic p-2">System log clear.</div>'; return; }
+            container.innerHTML = '';
+            Object.keys(data).forEach(k => {
+                container.innerHTML += `<div class="p-3 rounded-xl bg-white border text-xs text-slate-700">${data[k].body || data[k]}</div>`;
+            });
+        }
+
+        function setupPersonalChatStreamChannel(userUid) {
+            db.ref(`support_chats/${userUid}`).off(); 
+            
+            db.ref(`support_chats/${userUid}`).limitToLast(25).on('value', snapshot => {
+                const container = document.getElementById('chat-messages-box');
+                container.innerHTML = '';
+                const data = snapshot.val();
+                if(!data) return;
+                
+                Object.keys(data).forEach(k => {
+                    const m = data[k];
+                    const isMe = m.uid === userUid;
+                    
+                    // Unified DD-MM-YYYY Date conversion mapping configuration layout execution flow path
+                    const structuredTimeLabel = formatTo12HourDateTime(m.timestamp);
+
+                    let imageEmbedHtml = m.image ? `
+                        <div class="mt-1.5 mb-1 w-full max-w-[240px] aspect-[16/9] overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-slate-100 relative">
+                            <img src="${m.image}" class="w-full h-full object-cover cursor-pointer absolute inset-0" onclick="window.open('${m.image}', '_blank')">
+                        </div>
+                    ` : '';
+                    
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-end' : 'justify-start'} mb-2 w-full">
+                            <div class="rounded-2xl p-3 text-xs ${isMe ? 'bg-emerald-500 text-white rounded-br-none' : 'bg-white border text-slate-900 rounded-bl-none'} max-w-[85%] shadow-sm">
+                                <div class="flex justify-between items-center space-x-4 mb-0.5 opacity-60 text-[8px] font-black uppercase">
+                                    <span>${isMe ? 'YOU' : 'ANALYST DESK'}</span>
+                                    <span>${structuredTimeLabel}</span>
+                                </div>
+                                ${imageEmbedHtml}
+                                ${m.text ? `<p class="font-medium break-all leading-relaxed">${m.text}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function initMembershipScreenModule() {
+            const plans = [
+                { id: "basic", price: 499, title: "Basic Foundation Plan (6 Months)", benefits: ["Access to Basic Syllabus Tracks", "PDF Checklist Logs", "6-Month Live Class Access Guard Ticket"], strategies: ["Classic Support/Resistance Levels"] },
+                { id: "pro", price: 1999, title: "Pro Masterclass License (6 Months)", benefits: ["Options & Swing Institutional Models", "Live Clearing Access", "6-Month Live Class Access Guard Ticket"], strategies: ["High Momentum Triggers"] },
+                { id: "lifetime_support", price: 3999, title: "Lifetime Helpdesk Privilege (6 Months)", benefits: ["Permanent Dedicated Custom Helpdesk Channel", "1-1 Chat Blueprint Setup Approvals", "6-Month Live Class Access Guard Ticket"], strategies: ["Live Execution Realtime Strategy Blueprints"] },
+                { id: "elite", price: 4999, title: "Elite Wolf Core Protocol Matrix (6 Months)", benefits: ["Full Unrestricted Privilege Grid Access", "VIP Trading Signal Alerts Pipeline", "6-Month Live Class Access Guard Ticket"], strategies: ["Order Block Mitigations Framework Matrix"] }
+            ];
+
+            const matrixBox = document.getElementById('plans-matrix-tier');
+            matrixBox.innerHTML = '';
+            
+            plans.forEach(p => {
+                let benefitListHtml = p.benefits.map(b => `<li class="flex items-center text-[11px] text-slate-600"><span class="material-symbols-rounded text-emerald-500 text-sm mr-1">check_circle</span>${b}</li>`).join('');
+                let strategyListHtml = p.strategies.map(s => `<li class="flex items-center text-[11px] text-blue-600 font-medium"><span class="material-symbols-rounded text-blue-500 text-sm mr-1">bolt</span>${s}</li>`).join('');
+
+                matrixBox.innerHTML += `
+                    <div class="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between space-y-4 shadow-sm relative overflow-hidden">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">${p.title}</h3>
+                            <div class="mt-2 space-y-1"><ul class="space-y-1">${benefitListHtml}</ul></div>
+                            <div class="mt-3 space-y-1"><ul class="space-y-1">${strategyListHtml}</ul></div>
+                        </div>
+                        <div class="pt-3 border-t flex justify-between items-center">
+                            <div><span class="text-xl font-black text-slate-900">₹${p.price}</span></div>
+                            <button onclick="executePaymentSequence('${p.id}', ${p.price})" class="px-4 py-2 bg-emerald-500 text-white text-xs font-black rounded-xl shadow shadow-emerald-400 active:scale-95 transition-transform">ACTIVATE NOW</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function executePaymentSequence(planId, priceAmount) {
+            if(!auth.currentUser) { navigateTo('login'); return; }
+            var options = {
+                "key": RAZORPAY_LIVE_KEY_ID, "amount": priceAmount * 100, "currency": "INR", "name": "Market Wolf Platform", "description": "Activation for " + planId.toUpperCase() + " Tier",
+                "handler": function (response){
+                    const userUid = auth.currentUser.uid;
+                    db.ref(`users/${userUid}/membership`).set(planId);
+                    db.ref(`payments/${userUid}/${response.razorpay_payment_id}`).set({ paymentId: response.razorpay_payment_id, plan: planId, amount: priceAmount, status: "SUCCESSFUL" }).then(() => {
+                        db.ref(`notifications/${userUid}`).push({ body: `Licensing updated to ${planId.toUpperCase()} configuration status level successfully.` });
+                        alert("Remittance success! Premium license protocols activated on database."); switchTab('dashboard');
+                    });
+                },
+                "prefill": { "name": currentUserData ? currentUserData.name : "", "email": currentUserData ? currentUserData.email : "", "contact": currentUserData ? currentUserData.mobile : "" },
+                "theme": { "color": "#10b981" }
+            };
+
+            try {
+                var rzp1 = new Razorpay(options); rzp1.open();
+            } catch(e) {
+                if(confirm("[Razorpay Bypass Simulator Mode]\nSimulate validation clearance for ₹" + priceAmount + "?")) {
+                    db.ref(`users/${auth.currentUser.uid}/membership`).set(planId).then(() => {
+                        alert("Mock payment synchronized! Licensing privileges updated."); switchTab('dashboard');
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initMembershipScreenModule();
+            window.history.pushState({ screenId: 'dashboard' }, "");
+
+            let splashTimerPassed = false;
+            let authenticatedUserRef = null;
+
+            setTimeout(() => {
+                splashTimerPassed = true;
+                document.getElementById('screen-splash').style.display = 'none';
+                if (authenticatedUserRef) {
+                    initRealtimeDataPipelines(authenticatedUserRef.uid);
+                    switchTab('dashboard');
+                } else {
+                    showScreen('login'); currentScreenHistory = ['login'];
+                }
+            }, 3000);
+
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    authenticatedUserRef = user;
+                    if (splashTimerPassed) {
+                        initRealtimeDataPipelines(user.uid); switchTab('dashboard');
+                    }
+                }
+            });
+
+            document.getElementById('btn-save-profile-name').onclick = () => {
+                const updatedName = document.getElementById('profile-input-name').value.trim();
+                if(!updatedName) { alert("Please type a valid name."); return; }
+                if(auth.currentUser) {
+                    db.ref(`users/${auth.currentUser.uid}/name`).set(updatedName).then(() => alert("Profile name saved inside database."));
+                }
+            };
+
+            document.getElementById('profile-upload-avatar').onchange = (e) => {
+                if(e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const base64Image = evt.target.result;
+                        if(auth.currentUser) {
+                            db.ref(`users/${auth.currentUser.uid}/avatar`).set(base64Image).then(() => {
+                                document.getElementById('profile-img-avatar').src = base64Image;
+                                alert("Profile image saved.");
+                            });
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            document.getElementById('chat-file-input').onchange = (e) => {
+                if(e.target.files.length > 0) {
+                    activeChatAttachmentFile = e.target.files[0];
+                    document.getElementById('attachment-name').innerText = activeChatAttachmentFile.name;
+                    document.getElementById('chat-attachment-preview').classList.remove('hidden');
+                }
+            };
+
+            document.getElementById('btn-clear-attachment').onclick = () => {
+                activeChatAttachmentFile = null;
+                document.getElementById('chat-attachment-preview').classList.add('hidden');
+                document.getElementById('chat-file-input').value = '';
+            };
+
+            document.getElementById('btn-chat-send').onclick = () => {
+                const txt = document.getElementById('chat-text-input').value.trim();
+                if(!txt && !activeChatAttachmentFile) return;
+
+                const dispatchMessage = (imagePayload = null) => {
+                    db.ref(`support_chats/${auth.currentUser.uid}`).push({ 
+                        uid: auth.currentUser.uid, 
+                        sender: currentUserData ? currentUserData.name : 'Aayan Likhar',
+                        text: txt,
+                        image: imagePayload,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    }).then(() => {
+                        document.getElementById('chat-text-input').value = '';
+                        activeChatAttachmentFile = null;
+                        document.getElementById('chat-file-input').value = '';
+                        document.getElementById('chat-attachment-preview').classList.add('hidden');
+                    });
+                };
+
+                if (activeChatAttachmentFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) { dispatchMessage(event.target.result); };
+                    reader.readAsDataURL(activeChatAttachmentFile);
+                } else {
+                    dispatchMessage(null);
+                }
+            };
+
+            document.getElementById('login-form').addEventListener('submit', e => {
+                e.preventDefault();
+                auth.signInWithEmailAndPassword(document.getElementById('login-email').value, document.getElementById('login-password').value)
+                    .catch(err => alert("AUTHENTICATION FAILED: " + err.message));
+            });
+
+            document.getElementById('signup-form').addEventListener('submit', e => {
+                e.preventDefault();
+                auth.createUserWithEmailAndPassword(document.getElementById('signup-email').value, document.getElementById('signup-password').value).then(cred => {
+                    return db.ref(`users/${cred.user.uid}`).set({
+                        uid: cred.user.uid, name: document.getElementById('signup-name').value || "Aayan Likhar", mobile: document.getElementById('signup-mobile').value, email: document.getElementById('signup-email').value, membership: 'free'
+                    });
+                }).catch(err => alert("REGISTRY ERROR: " + err.message));
+            });
+
+            document.getElementById('btn-logout-trigger').onclick = () => { 
+                auth.signOut().then(() => { document.getElementById('video-frame-player').src = ""; navigateTo('login'); }); 
+            };
+            
+            document.getElementById('to-signup').onclick = () => navigateTo('signup');
+            document.getElementById('to-login').onclick = () => navigateTo('login');
+            document.getElementById('dash-notification-btn').onclick = () => navigateTo('notifications');
+            document.getElementById('dash-upgrade-btn').onclick = () => navigateTo('membership');
+
+            document.getElementById('course-search-input').oninput = (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                document.querySelectorAll('#free-courses-list > div, #premium-courses-list > div').forEach(card => {
+                    const title = card.querySelector('h4').innerText.toLowerCase();
+                    card.style.display = title.includes(query) ? 'flex' : 'none';
+                });
+            };
+        });
+    </script>
+</body>
+</html>
